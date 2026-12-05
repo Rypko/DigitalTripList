@@ -41,7 +41,9 @@ function addSection() {
 function clearAll() {
   if (confirm("Opravdu smazat vše?")) {
     data = [];
+    fuelData = {};
     save();
+    localStorage.removeItem("putovka_fuel");
     render();
     document.getElementById("kmStart").value = "";
     document.getElementById("kmEnd").value = "";
@@ -82,6 +84,15 @@ function fmt(min) {
   return `${h}h ${m}m`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 // Vrátí vypočtené hodnoty pro každý úsek (nezapisuje do data[])
 function calcSections() {
   return data.map((d, i) => {
@@ -110,15 +121,19 @@ function calcSummary(sections) {
   const totalAll = totalDrive + totalBreak + totalLoad + totalWait;
 
   document.getElementById("summary").innerHTML = `
-    <b>Souhrn</b><br>
-    Jízda: ${fmt(totalDrive)}<br>
-    Pauzy: ${fmt(totalBreak)}<br>
-    Nakládka: ${fmt(totalLoad)}<br>
-    Čekání: ${fmt(totalWait)}<br>
-    <hr>
-    <b>Celkem: ${fmt(totalAll)}</b><br><br>
-    Km ložené: ${totalKmLoad}<br>
-    Km prázdné: ${totalKmEmpty}
+    <div class="summary-header">
+      <p class="eyebrow">Přehled cesty</p>
+      <h2>Souhrn</h2>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-item"><span>Jízda</span><strong>${fmt(totalDrive)}</strong></div>
+      <div class="summary-item"><span>Pauzy</span><strong>${fmt(totalBreak)}</strong></div>
+      <div class="summary-item"><span>Nakládka</span><strong>${fmt(totalLoad)}</strong></div>
+      <div class="summary-item"><span>Čekání</span><strong>${fmt(totalWait)}</strong></div>
+      <div class="summary-item"><span>Km ložené</span><strong>${totalKmLoad}</strong></div>
+      <div class="summary-item"><span>Km prázdné</span><strong>${totalKmEmpty}</strong></div>
+    </div>
+    <div class="summary-total"><span>Celkový čas</span><strong>${fmt(totalAll)}</strong></div>
   `;
 }
 
@@ -130,19 +145,26 @@ function calcFuel() {
   const fS  = parseFloat(document.getElementById("fuelStart").value);
   const fE  = parseFloat(document.getElementById("fuelEnd").value);
 
-  if (isNaN(kmS) || isNaN(kmE) || isNaN(fS) || isNaN(fE)) return;
+  const result = document.getElementById("fuelResult");
+  if (isNaN(kmS) || isNaN(kmE) || isNaN(fS) || isNaN(fE)) {
+    result.innerHTML = "";
+    return;
+  }
 
   const km   = parseFloat((kmE - kmS).toFixed(1));
   const fuel = parseFloat((fE - fS).toFixed(1));
 
-  if (km <= 0 || fuel <= 0) return;
+  if (km <= 0 || fuel <= 0) {
+    result.innerHTML = "";
+    return;
+  }
 
   const cons = (fuel / km) * 100;
 
-  document.getElementById("fuelResult").innerHTML = `
-    Najeto: ${km} km<br>
-    Spotřebováno: ${fuel.toFixed(1)} l<br>
-    <b>Spotřeba: ${cons.toFixed(1)} l/100 km</b>
+  result.innerHTML = `
+    <div class="fuel-stat"><span>Najeto</span><strong>${km} km</strong></div>
+    <div class="fuel-stat"><span>Spotřebováno</span><strong>${fuel.toFixed(1)} l</strong></div>
+    <div class="fuel-stat highlight"><span>Spotřeba</span><strong>${cons.toFixed(1)} l/100 km</strong></div>
   `;
 }
 
@@ -150,48 +172,77 @@ function render() {
   const sections = calcSections();
   calcSummary(sections);
 
+  if (data.length === 0) {
+    document.getElementById("sections").innerHTML = `
+      <div class="empty-state">
+        <strong>Zatím není žádný úsek</strong>
+        Přidejte první úsek pomocí tlačítka výše.
+      </div>
+    `;
+    save();
+    return;
+  }
+
   const html = data.map((d, i) => {
     const { waitMin, driveMin, netDriveMin } = sections[i];
-    const isLast = i === data.length - 1;
 
     return `
-      <div class="card">
-        <b>Úsek ${i + 1}</b><br>
-
-        Datum:
-        <input type="date" value="${d.date}" onchange="update(${i},'date',this.value)">
-
-        Místo:
-        <input value="${d.place}" onchange="update(${i},'place',this.value)">
-
-        <div class="row">
-          <input type="time" value="${d.arrival}"   onchange="update(${i},'arrival',this.value)"   title="Příjezd">
-          <input type="time" value="${d.departure}" onchange="update(${i},'departure',this.value)" title="Odjezd">
+      <article class="section-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="section-number">${i + 1}</span>
+            <span>Úsek</span>
+          </div>
+          <button class="remove-button" type="button" onclick="removeSection(${i})" title="Smazat úsek" aria-label="Smazat úsek ${i + 1}">×</button>
         </div>
 
-        Nakládka:
-        <input type="time" value="${d.load}" onchange="update(${i},'load',this.value)">
+        <div class="section-body">
+          <div class="form-grid">
+            <label class="field">
+              <span>Datum</span>
+              <input type="date" value="${escapeHtml(d.date)}" onchange="update(${i},'date',this.value)">
+            </label>
+            <label class="field">
+              <span>Místo</span>
+              <input type="text" value="${escapeHtml(d.place)}" placeholder="Název destinace" onchange="update(${i},'place',this.value)">
+            </label>
+          </div>
 
-        Čekání: <b>${fmt(waitMin)}</b>
-      </div>
+          <div class="time-fields">
+            <label class="field">
+              <span>Příjezd</span>
+              <input type="time" value="${escapeHtml(d.arrival)}" onchange="update(${i},'arrival',this.value)">
+            </label>
+            <label class="field">
+              <span>Odjezd</span>
+              <input type="time" value="${escapeHtml(d.departure)}" onchange="update(${i},'departure',this.value)">
+            </label>
+            <label class="field">
+              <span>Nakládka</span>
+              <input type="time" value="${escapeHtml(d.load)}" onchange="update(${i},'load',this.value)">
+            </label>
+          </div>
 
-      <div class="card">
-        ${
-           `
-            Bezp. pauza:
-            <input type="time" value="${d.break}" onchange="update(${i},'break',this.value)">
-            Jízda: <b>${fmt(netDriveMin)}</b><br>
-          `
-        }
+          <div class="metric-row">
+            <div class="wait-badge">Čekání<b>${fmt(waitMin)}</b></div>
+            <label class="field">
+              <span>Bezpečná pauza</span>
+              <input type="time" value="${escapeHtml(d.break)}" onchange="update(${i},'break',this.value)">
+            </label>
+          </div>
 
-        Km ložené:
-        <input type="number" value="${d.kmLoad}"  onchange="update(${i},'kmLoad',this.value)">
-
-        Km prázdné:
-        <input type="number" value="${d.kmEmpty}" onchange="update(${i},'kmEmpty',this.value)">
-
-        <button onclick="removeSection(${i})">Smazat</button>
-      </div>
+          <div class="metric-row">
+            <label class="field">
+              <span>Km ložené</span>
+              <input type="number" inputmode="decimal" value="${escapeHtml(d.kmLoad)}" placeholder="0" onchange="update(${i},'kmLoad',this.value)">
+            </label>
+            <label class="field">
+              <span>Km prázdné</span>
+              <input type="number" inputmode="decimal" value="${escapeHtml(d.kmEmpty)}" placeholder="0" onchange="update(${i},'kmEmpty',this.value)">
+            </label>
+          </div>
+        </div>
+      </article>
     `;
   }).join("");
 

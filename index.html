@@ -1,46 +1,73 @@
 <!DOCTYPE html>
-
 <html lang="cs">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🚛 Puťovka</title>
-
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#14213d">
+  <title>Puťovka - jízdní záznam</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-<div class="container">
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7zM6.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg>
+        </div>
+        <div>
+          <p class="eyebrow">Jízdní záznam</p>
+          <h1>Puťovka</h1>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="button button-primary" type="button" onclick="addSection()">
+          <span aria-hidden="true">+</span> Přidat úsek
+        </button>
+        <button class="button button-ghost" type="button" onclick="clearAll()">Smazat vše</button>
+      </div>
+    </header>
 
-<div class="header">
-  <h1>🚛 Puťovka</h1>
-  <div class="actions">
-    <button class="add" onclick="addSection()">+ Přidat úsek</button>
-    <button class="clear" onclick="clearAll()">Smazat vše</button>
-  </div>
-</div>
+    <div class="dashboard">
+      <section class="sections-column" aria-label="Úseky cesty">
+        <div id="sections"></div>
+      </section>
 
-<div id="sections"></div>
+      <aside class="sidebar">
+        <section class="panel fuel-panel" aria-labelledby="fuel-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Stav vozidla</p>
+              <h2 id="fuel-title">Palivo a km</h2>
+            </div>
+            <span class="panel-icon" aria-hidden="true">⛽</span>
+          </div>
 
-<div class="card">
-<b>⛽ Palivo a km</br>
+          <div class="form-grid">
+            <label class="field">
+              <span>Počáteční km</span>
+              <input id="kmStart" type="number" inputmode="decimal" placeholder="0">
+            </label>
+            <label class="field">
+              <span>Konečné km</span>
+              <input id="kmEnd" type="number" inputmode="decimal" placeholder="0">
+            </label>
+            <label class="field">
+              <span>Počáteční palivo</span>
+              <div class="unit-input"><input id="fuelStart" type="number" inputmode="decimal" placeholder="0"><b>l</b></div>
+            </label>
+            <label class="field">
+              <span>Konečné palivo</span>
+              <div class="unit-input"><input id="fuelEnd" type="number" inputmode="decimal" placeholder="0"><b>l</b></div>
+            </label>
+          </div>
+          <div id="fuelResult" class="fuel-result" aria-live="polite"></div>
+        </section>
 
-Počáteční km: <input id="kmStart" type="number">
+        <section class="summary" id="summary" aria-live="polite"></section>
+      </aside>
+    </div>
+  </main>
 
-Konečné km: <input id="kmEnd" type="number">
-
-Počáteční palivo (l): <input id="fuelStart" type="number">
-
-Konečné palivo (l): <input id="fuelEnd" type="number">
-
-<div id="fuelResult"></div>
-</div>
-
-<div class="summary" id="summary"></div>
-
-</div>
-
-<script src="script.js"></script>
-
+  <script src="script.js"></script>
 </body>
 </html>
