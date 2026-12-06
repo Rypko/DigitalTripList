@@ -256,7 +256,7 @@ input:focus {
 }
 .fuel-result {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
   margin-top: 12px;
 }
@@ -283,7 +283,7 @@ input:focus {
 .summary-header { padding: 14px 16px 12px; border-bottom: 1px solid rgba(255,255,255,.10); }
 .summary-header .eyebrow { color: #9fb1d1; }
 .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
-.summary-item { min-height: 68px; padding: 12px 16px; border-right: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); }
+.summary-item { min-width: 0; min-height: 68px; padding: 12px 16px; overflow-wrap: anywhere; border-right: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); }
 .summary-item:nth-child(2n) { border-right: 0; }
 .summary-item span { display: block; color: #9fb1d1; font-size: 11px; }
 .summary-item strong { display: block; margin-top: 5px; font-size: 16px; }
@@ -315,19 +315,47 @@ input:focus {
 
 @media (max-width: 560px) {
   .app-shell { width: calc(100% - 16px); }
-  .topbar { align-items: stretch; }
+  .topbar {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 12px;
+  }
   .brand-mark { width: 40px; height: 40px; }
   h1 { font-size: 21px; }
-  .actions { align-items: stretch; }
-  .button { min-height: 40px; padding: 0 10px; font-size: 12px; }
+  .actions { width: 100%; align-items: stretch; }
+  .button { flex: 1; min-width: 0; min-height: 44px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
   .button-primary span { display: none; }
   .dashboard { gap: 12px; }
   .sidebar { grid-template-columns: 1fr; }
   .section-body { padding: 12px; }
   .form-grid { grid-template-columns: 1fr 1fr; }
   .time-fields { grid-template-columns: 1fr 1fr; }
+  .time-fields > .field:last-child { grid-column: 1 / -1; }
+  .section-body input,
+  .panel input { height: 46px; padding: 0 9px; font-size: 16px; }
   .wait-badge { grid-column: 1 / -1; }
   .section-header { min-height: 44px; }
   .metric-row { grid-template-columns: 1fr 1fr; }
   .metric-row.has-drive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .drive-badge { padding: 8px 9px; }
+  .drive-badge small { line-height: 1.3; overflow-wrap: anywhere; }
+  .fuel-panel { padding: 12px; }
+  .fuel-stat { padding: 9px 5px; }
+  .summary-item { padding: 11px 12px; }
+  .summary-total { gap: 10px; }
+}
+
+@media (max-width: 360px) {
+  .app-shell { width: calc(100% - 12px); }
+  .topbar { padding: 10px; }
+  .actions { gap: 6px; }
+  .button { padding: 0 5px; font-size: 11px; }
+  .section-body { padding: 10px; }
+  .time-fields,
+  .form-grid,
+  .fuel-panel .form-grid { gap: 8px; }
+  .metric-row { gap: 8px; }
 }
