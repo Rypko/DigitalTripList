@@ -185,20 +185,6 @@ function render() {
 
   const html = data.map((d, i) => {
     const { waitMin, driveMin, netDriveMin } = sections[i];
-    const breakMin = i < data.length - 1 ? parseTime(d.break) : 0;
-    const driveDivider = i < data.length - 1
-      ? `
-        <div class="drive-divider" aria-label="Jízda mezi úsekem ${i + 1} a úsekem ${i + 2}">
-          <span class="drive-divider-line"></span>
-          <div class="drive-badge">
-            <span>Jízda ${i + 1} → ${i + 2}</span>
-            <strong>${fmt(netDriveMin)}</strong>
-            <small>${fmt(driveMin)} celkem − ${fmt(breakMin)} bezpečná pauza</small>
-          </div>
-          <span class="drive-divider-line"></span>
-        </div>
-      `
-      : "";
 
     return `
       <article class="section-card">
@@ -237,12 +223,19 @@ function render() {
             </label>
           </div>
 
-          <div class="metric-row">
+          <div class="metric-row${i < data.length - 1 ? " has-drive" : ""}">
             <div class="wait-badge">Čekání<b>${fmt(waitMin)}</b></div>
             <label class="field">
               <span>Bezpečná pauza</span>
               <input type="time" value="${escapeHtml(d.break || "00:00")}" onchange="update(${i},'break',this.value)">
             </label>
+            ${i < data.length - 1 ? `
+              <div class="drive-badge" aria-label="Čistá doba jízdy k úseku ${i + 2}: ${fmt(netDriveMin)}">
+                <span>Jízda k úseku ${i + 2}</span>
+                <strong>${fmt(netDriveMin)}</strong>
+                <small>${fmt(driveMin)} celkem − ${fmt(parseTime(d.break))} pauza</small>
+              </div>
+            ` : ""}
           </div>
 
           <div class="metric-row">
@@ -257,7 +250,6 @@ function render() {
           </div>
         </div>
       </article>
-      ${driveDivider}
     `;
   }).join("");
 
