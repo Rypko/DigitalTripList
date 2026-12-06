@@ -112,10 +112,12 @@ function calcSummary(sections) {
   data.forEach((d, i) => {
     totalLoad   += parseTime(d.load);
     totalWait   += sections[i].waitMin;
-    totalBreak  += parseTime(d.break);
     totalDrive  += sections[i].netDriveMin;
-    totalKmLoad  += parseFloat(d.kmLoad)  || 0;
-    totalKmEmpty += parseFloat(d.kmEmpty) || 0;
+    if (i < data.length - 1) {
+      totalBreak  += parseTime(d.break);
+      totalKmLoad  += parseFloat(d.kmLoad)  || 0;
+      totalKmEmpty += parseFloat(d.kmEmpty) || 0;
+    }
   });
 
   const totalAll = totalDrive + totalBreak + totalLoad + totalWait;
@@ -186,7 +188,7 @@ function render() {
   const html = data.map((d, i) => {
     const { waitMin, driveMin, netDriveMin } = sections[i];
 
-    return `
+    const sectionCard = `
       <article class="section-card">
         <div class="section-header">
           <div class="section-title">
@@ -223,22 +225,32 @@ function render() {
             </label>
           </div>
 
-          <div class="metric-row${i < data.length - 1 ? " has-drive" : ""}">
+          <div class="metric-row">
             <div class="wait-badge">Čekání<b>${fmt(waitMin)}</b></div>
+          </div>
+        </div>
+      </article>
+    `;
+
+    const routeCard = i < data.length - 1 ? `
+      <article class="section-card route-card">
+        <div class="section-header">
+          <div class="section-title">
+            <span class="route-mark" aria-hidden="true">↔</span>
+            <span>Trasa ${i + 1} -> ${i + 2}</span>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="drive-badge" aria-label="Čistá doba jízdy z úseku ${i + 1} do úseku ${i + 2}: ${fmt(netDriveMin)}">
+            <span>Čistá doba jízdy</span>
+            <strong>${fmt(netDriveMin)}</strong>
+            <small>${fmt(driveMin)} celkem − ${fmt(parseTime(d.break))} pauza</small>
+          </div>
+          <div class="route-fields">
             <label class="field">
-              <span>Bezpečná pauza</span>
+              <span>Bezpečnostní pauza</span>
               <input type="time" value="${escapeHtml(d.break || "00:00")}" onchange="update(${i},'break',this.value)">
             </label>
-            ${i < data.length - 1 ? `
-              <div class="drive-badge" aria-label="Čistá doba jízdy k úseku ${i + 2}: ${fmt(netDriveMin)}">
-                <span>Jízda k úseku ${i + 2}</span>
-                <strong>${fmt(netDriveMin)}</strong>
-                <small>${fmt(driveMin)} celkem − ${fmt(parseTime(d.break))} pauza</small>
-              </div>
-            ` : ""}
-          </div>
-
-          <div class="metric-row">
             <label class="field">
               <span>Km ložené</span>
               <input type="number" inputmode="decimal" value="${escapeHtml(d.kmLoad)}" placeholder="0" onchange="update(${i},'kmLoad',this.value)">
@@ -250,7 +262,9 @@ function render() {
           </div>
         </div>
       </article>
-    `;
+    ` : "";
+
+    return sectionCard + routeCard;
   }).join("");
 
   document.getElementById("sections").innerHTML = html;

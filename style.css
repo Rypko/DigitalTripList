@@ -124,6 +124,27 @@ h2 { margin: 0; font-size: 18px; }
   color: var(--navy);
   font-size: 16px;
 }
+.route-card {
+  border-color: #cbd9ed;
+  background: #fbfdff;
+}
+.route-card .section-header { background: linear-gradient(90deg, #f3f7fd, #fff); }
+.route-mark {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--blue);
+  background: var(--blue-light);
+  font-size: 18px;
+}
+.route-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 11px;
+}
 .section-header {
   display: flex;
   align-items: center;
@@ -339,9 +360,9 @@ input:focus {
   .wait-badge { grid-column: 1 / -1; }
   .section-header { min-height: 44px; }
   .metric-row { grid-template-columns: 1fr 1fr; }
-  .metric-row.has-drive { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .drive-badge { padding: 8px 9px; }
   .drive-badge small { line-height: 1.3; overflow-wrap: anywhere; }
+  .route-fields { grid-template-columns: 1fr; gap: 9px; }
   .fuel-panel { padding: 12px; }
   .fuel-stat { padding: 9px 5px; }
   .summary-item { padding: 11px 12px; }
@@ -358,4 +379,5 @@ input:focus {
   .form-grid,
   .fuel-panel .form-grid { gap: 8px; }
   .metric-row { gap: 8px; }
+  .route-fields { gap: 8px; }
 }
